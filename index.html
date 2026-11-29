@@ -87,6 +87,9 @@ table.rules td.act{white-space:nowrap;width:110px}
 .quick{display:none;margin-top:8px;padding:8px 10px;border:1px dashed #b8c2d8;border-radius:8px;background:#f8fafd;gap:8px;align-items:center;flex-wrap:wrap}
 .quick.open{display:flex}
 .quick select,.quick input{padding:5px 7px;border:1px solid #cfd6e3;border-radius:5px;font-size:13px}
+.toolbar select{padding:7px 8px;border:1px solid #c9d0de;border-radius:6px;font-size:13.5px;background:#fff}
+td.don{text-align:center;color:#1a8a4a;font-weight:800;font-size:15px}
+#donWarn{display:none;margin-top:10px;padding:8px 12px;border:1px solid #e3b5ba;background:#fdecee;color:var(--red);border-radius:8px;font-weight:600}
 #errorBox{display:none;margin:20px;padding:18px;background:#fdecee;border:2px solid var(--red);border-radius:10px;color:#7a0e18;font-size:15px}
 #printHead{display:none}
 @media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
@@ -127,7 +130,7 @@ table.rules td.act{white-space:nowrap;width:110px}
 <nav class="tabs" id="tabs">
   <button data-tab="t1" class="active">1. Phân tích tổng quan</button>
   <button data-tab="t2">2. Bố trí chỗ ngồi</button>
-  <button data-tab="t3">3. Tra cứu người tham dự</button>
+  <button data-tab="t3">3. Danh sách tham dự</button>
   <button data-tab="t4">4. Quy tắc dữ liệu</button>
 </nav>
 <div id="errorBox"></div>
@@ -135,7 +138,6 @@ table.rules td.act{white-space:nowrap;width:110px}
 <div class="filters" id="filters">
   <label>Khóa<select data-f="khoa"></select></label>
   <label>Nơi công tác<select data-f="tinh"></select></label>
-  <label>Nhóm chức danh<select data-f="chuc"></select></label>
   <label>Giảng viên giới thiệu<select data-f="gv"></select></label>
   <label>Tham dự tiệc<select data-f="tiec"></select></label>
   <button class="btn" id="btnReset">Đặt lại</button>
@@ -176,16 +178,18 @@ table.rules td.act{white-space:nowrap;width:110px}
       <div class="panel"><h3>Khách dự tiệc theo giảng viên giới thiệu</h3><div id="chSeatGV"></div></div>
       <div class="panel"><h3>Khách dự tiệc theo khóa</h3><div id="chSeatKhoa"></div></div>
     </div>
-    <div class="tblWrap"><table class="data" id="seatTbl"><thead><tr><th>Bàn</th><th>Họ và tên</th><th>Giảng viên giới thiệu</th><th>Khóa</th><th>Chức danh</th><th>Đơn vị công tác</th><th>Lớp</th></tr></thead><tbody></tbody></table></div>
+    <div class="tblWrap"><table class="data" id="seatTbl"><thead><tr><th>Bàn</th><th>Họ và tên</th><th>Giảng viên giới thiệu</th><th>Khóa</th><th>Đơn vị công tác</th><th>Lớp</th></tr></thead><tbody></tbody></table></div>
   </section>
 
   <section class="tab" id="t3">
     <div class="toolbar">
-      <input type="search" id="q" placeholder="Tìm theo tên, lớp, đơn vị, SĐT, email (không cần dấu)…">
+      <input type="search" id="q" placeholder="Tìm theo tên, lớp, đơn vị (gõ không dấu cũng được)…">
+      <label class="no-print">Đóng góp: <select id="fDon"><option value="">Tất cả</option><option value="yes">Đã đóng góp</option><option value="no">Chưa</option></select></label>
       <span id="qCount" class="muted"></span>
       <button class="btn red" id="btnPrintList">In / Xuất PDF</button>
     </div>
-    <div class="tblWrap"><table class="data" id="listTbl"><thead><tr><th>#</th><th>Họ và tên</th><th>Khóa</th><th>Lớp</th><th>Đơn vị công tác</th><th>Chức vụ</th><th>Tỉnh/TP</th><th>SĐT</th><th>Email</th><th>Tham dự lễ</th><th>Dự tiệc</th><th>Giảng viên giới thiệu</th></tr></thead><tbody></tbody></table></div>
+    <div class="tblWrap"><table class="data" id="listTbl"><thead><tr><th>#</th><th>Họ và tên</th><th>Khóa</th><th>Lớp</th><th>Đơn vị công tác</th><th>Tỉnh/TP</th><th>Tham dự lễ</th><th>Dự tiệc</th><th>Giảng viên giới thiệu</th><th>Đã đóng góp</th></tr></thead><tbody></tbody></table></div>
+    <div id="donWarn"></div>
   </section>
 
   <section class="tab" id="t4">
@@ -208,7 +212,7 @@ table.rules td.act{white-space:nowrap;width:110px}
 <script>
 // Chạy trên Vercel: dữ liệu lấy từ Apps Script Web App (Code.gs) qua fetch.
 // DÁN URL /exec CỦA APPS SCRIPT VÀO ĐÂY:
-const API_URL = "https://script.google.com/macros/s/AKfycbyj1iWQCrc-XOZy-IVhjXUMnznqnm-m-xO8E9wUJKSZATnBS6HhxSuFXB3QuLfaVfk/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbyua-z0rDlwD8rn-vCdHQlWuFhbpjXRD3-cx7SEnmYLTR7zUIPlO5neSsG-oW27yp2l/exec";
 const SHEET = {
   refreshSeconds: 30,       // chu kỳ tự tải lại
   highlightMinutes: 5,      // dòng mới được tô sáng trong bao lâu
@@ -337,6 +341,7 @@ function loadData(DATA){
   const {idx,missing}=bindColumns(DATA.headers);
   if(missing.length){ showColumnError(missing); return false; }
   hideColumnError();
+  DONATIONS = DATA.donations && typeof DATA.donations==='object' ? DATA.donations : null;
   ROWS=[]; const occ=new Map(), now=Date.now(); let fresh=0;
   DATA.rows.forEach((r,i)=>{
     const g=k=>r[idx[k]];
@@ -426,16 +431,15 @@ function chucRank(v){ const i=rulesCur.chucdanh.rules.findIndex(r=>r.std===v); r
 function lastOrderLabel(v){ return v===UNMAPPED||v===BLANK_LABEL.khoa; }
 
 // ---------- 3. Bộ lọc ----------
-const filt={khoa:'',tinh:'',chuc:'',gv:'',tiec:''};
-const FKEY={khoa:r=>r.m.khoa.v,tinh:r=>r.m.tinh.v,chuc:r=>r.m.chucdanh.v,gv:r=>r.m.gv.v,tiec:r=>r.tiec};
-const FNAME={khoa:'Khóa',tinh:'Nơi công tác',chuc:'Nhóm chức danh',gv:'Giảng viên giới thiệu',tiec:'Tham dự tiệc'};
+const filt={khoa:'',tinh:'',gv:'',tiec:''};
+const FKEY={khoa:r=>r.m.khoa.v,tinh:r=>r.m.tinh.v,gv:r=>r.m.gv.v,tiec:r=>r.tiec};
+const FNAME={khoa:'Khóa',tinh:'Nơi công tác',gv:'Giảng viên giới thiệu',tiec:'Tham dự tiệc'};
 function passes(r){ for(const k in filt){ if(filt[k] && FKEY[k](r)!==filt[k]) return false; } return true; }
 function buildFilterOptions(){
   document.querySelectorAll('#filters select').forEach(sel=>{
     const k=sel.dataset.f; const vals=new Set(PEOPLE.map(FKEY[k]));
     let arr=[...vals];
     if(k==='khoa') arr.sort((a,b)=>(lastOrderLabel(a)-lastOrderLabel(b))||khoaOrder(a)-khoaOrder(b)||a.localeCompare(b,'vi'));
-    else if(k==='chuc') arr.sort((a,b)=>chucRank(a)-chucRank(b)||a.localeCompare(b,'vi'));
     else arr.sort((a,b)=>a.localeCompare(b,'vi'));
     if(filt[k] && !vals.has(filt[k])) filt[k]='';
     sel.innerHTML='<option value="">Tất cả</option>'+arr.map(v=>'<option'+(v===filt[k]?' selected':'')+' value="'+esc(v)+'">'+esc(v)+'</option>').join('');
@@ -541,26 +545,57 @@ function renderT2(){
   const tb=$('#seatTbl tbody'); let h='';
   tables.forEach((t,ti)=>t.forEach((x,j)=>{
     const r=x.r;
-    h+='<tr class="'+(j===0&&ti>0?'tblStart':'')+(isNew(r)?' newRow':'')+'"><td>'+(j===0?'<span class="pill">Bàn '+(ti+1)+'</span>':'<span class="muted">Bàn '+(ti+1)+'</span>')+'</td><td><b>'+esc(r.name)+'</b>'+NEWBADGE(r)+'</td><td>'+cellMapped(r,'gv')+'</td><td>'+cellMapped(r,'khoa')+'</td><td>'+cellMapped(r,'chucdanh')+(r.chuc?' <span class="muted">('+esc(r.chuc)+')</span>':'')+'</td><td>'+esc(r.donvi)+'</td><td>'+esc(r.lop)+'</td></tr>';
+    h+='<tr class="'+(j===0&&ti>0?'tblStart':'')+(isNew(r)?' newRow':'')+'"><td>'+(j===0?'<span class="pill">Bàn '+(ti+1)+'</span>':'<span class="muted">Bàn '+(ti+1)+'</span>')+'</td><td><b>'+esc(r.name)+'</b>'+NEWBADGE(r)+'</td><td>'+cellMapped(r,'gv')+'</td><td>'+cellMapped(r,'khoa')+'</td><td>'+esc(r.donvi)+'</td><td>'+esc(r.lop)+'</td></tr>';
   }));
-  tb.innerHTML=h||'<tr><td colspan="7" class="empty">Không có khách dự tiệc theo điều kiện lọc</td></tr>';
+  tb.innerHTML=h||'<tr><td colspan="6" class="empty">Không có khách dự tiệc theo điều kiện lọc</td></tr>';
+}
+
+// ---------- Đối chiếu quyên góp (chỉ đánh dấu, không hiện số tiền) ----------
+let DONATIONS=null;   // {ok:true,list:[{name,khoa}]} | {ok:false,error}
+// số khóa: "K25", "k 25", "khóa 25", "DH25" → 25
+function khoaNum(s){ const m=norm(s).match(/(?:^|[^0-9])(\d{1,2})(?![0-9])/); return m?String(+m[1]):''; }
+function personKhoa(r){ return r.m.khoa && r.m.khoa.st==='ok' ? khoaNum(r.m.khoa.v) : khoaNum(r.raw.khoa); }
+const nameKey=s=>norm(s).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function matchDonations(){
+  PEOPLE.forEach(p=>{ p.donated=false; });
+  if(!DONATIONS || !DONATIONS.ok) return;
+  const byName=new Map(), byEnds=new Map();
+  PEOPLE.forEach(p=>{
+    const n=nameKey(p.name); if(!n) return; p._kh=personKhoa(p);
+    if(!byName.has(n)) byName.set(n,[]); byName.get(n).push(p);
+    const w=n.split(' '), ek=w[0]+'|'+w[w.length-1];
+    if(!byEnds.has(ek)) byEnds.set(ek,[]); byEnds.get(ek).push(p);
+  });
+  (DONATIONS.list||[]).forEach(d=>{
+    const n=nameKey(d.name); if(!n) return;
+    const k=khoaNum(d.khoa);
+    const exact=byName.get(n)||[];
+    let hit=null;
+    if(exact.length===1) hit=exact[0];                                   // ưu tiên 1: 1 người trùng tên
+    else if(exact.length>1){                                             // ưu tiên 2: chọn theo khóa
+      if(k){ const c=exact.filter(p=>p._kh===k); if(c.length===1) hit=c[0]; }
+    } else if(k){                                                        // dự phòng: chữ đầu + chữ cuối + khóa
+      const w=n.split(' '); const c=(byEnds.get(w[0]+'|'+w[w.length-1])||[]).filter(p=>p._kh===k);
+      if(c.length===1) hit=c[0];
+    }
+    if(hit) hit.donated=true;
+  });
 }
 
 // ---------- Tab 3 ----------
 function renderT3(){
-  const q=norm($('#q').value), qd=digits($('#q').value);
+  matchDonations();
+  const q=norm($('#q').value), fd=$('#fDon').value;
   let list=PEOPLE.filter(passes);
-  if(q){
-    list=list.filter(r=>{
-      const hay=norm([r.name,r.lop,r.donvi,r.sdt,r.email].join(' | '));
-      if(hay.indexOf(q)>=0) return true;
-      return qd.length>=3 && /^[\d\s.+()-]+$/.test($('#q').value.trim()) && digits(r.sdt).indexOf(qd)>=0;
-    });
-  }
+  if(q) list=list.filter(r=>norm([r.name,r.lop,r.donvi].join(' | ')).indexOf(q)>=0);
+  if(fd==='yes') list=list.filter(r=>r.donated); else if(fd==='no') list=list.filter(r=>!r.donated);
   list.sort((a,b)=>(isNew(b)-isNew(a))||(isNew(a)?b.seen-a.seen:0)||String(a.name).localeCompare(String(b.name),'vi')); // dòng mới lên đầu
-  $('#qCount').textContent=list.length+' kết quả';
-  $('#listTbl tbody').innerHTML=list.map((r,i)=>'<tr'+(isNew(r)?' class="newRow"':'')+'><td>'+(i+1)+'</td><td><b>'+esc(r.name)+'</b>'+NEWBADGE(r)+'</td><td>'+cellMapped(r,'khoa')+'</td><td>'+esc(r.lop)+'</td><td>'+esc(r.donvi)+'</td><td>'+esc(r.chuc)+'</td><td>'+cellMapped(r,'tinh')+'</td><td style="white-space:nowrap">'+esc(r.sdt)+'</td><td>'+esc(r.email)+'</td><td>'+esc(r.le)+'</td><td>'+esc(r.tiec)+'</td><td>'+cellMapped(r,'gv')+'</td></tr>').join('')
-    || '<tr><td colspan="12" class="empty">Không có kết quả</td></tr>';
+  $('#qCount').textContent=list.length+' người · '+list.filter(r=>r.donated).length+' đã đóng góp';
+  $('#listTbl tbody').innerHTML=list.map((r,i)=>'<tr'+(isNew(r)?' class="newRow"':'')+'><td>'+(i+1)+'</td><td><b>'+esc(r.name)+'</b>'+NEWBADGE(r)+'</td><td>'+cellMapped(r,'khoa')+'</td><td>'+esc(r.lop)+'</td><td>'+esc(r.donvi)+'</td><td>'+cellMapped(r,'tinh')+'</td><td>'+esc(r.le)+'</td><td>'+esc(r.tiec)+'</td><td>'+cellMapped(r,'gv')+'</td><td class="don">'+(r.donated?'✓':'')+'</td></tr>').join('')
+    || '<tr><td colspan="10" class="empty">Không có kết quả</td></tr>';
+  const w=$('#donWarn');
+  if(DONATIONS && DONATIONS.ok){ w.style.display='none'; }
+  else { w.style.display='block'; w.textContent='⚠ Không đọc được file quyên góp'+(DONATIONS&&DONATIONS.error?': '+DONATIONS.error:' (Apps Script chưa trả dữ liệu quyên góp – kiểm tra đã dán Code.gs mới và triển khai lại)')+'. Cột "Đã đóng góp" tạm để trống.'; }
 }
 
 // ---------- Tab 4 ----------
@@ -675,12 +710,13 @@ $('#tabs').addEventListener('click',e=>{
   $('#filters').style.display=activeTab==='t4'?'none':'';
 });
 $('#filters').addEventListener('change',e=>{ const k=e.target.dataset.f; if(!k) return; filt[k]=e.target.value; renderAll(); });
-$('#btnReset').onclick=()=>{ Object.keys(filt).forEach(k=>filt[k]=''); $('#q').value=''; buildFilterOptions(); renderAll(); };
+$('#btnReset').onclick=()=>{ Object.keys(filt).forEach(k=>filt[k]=''); $('#q').value=''; $('#fDon').value=''; buildFilterOptions(); renderAll(); };
+$('#fDon').addEventListener('change',renderT3);
 $('#seatCap').addEventListener('change',()=>{ $('#seatCap').value=seatCap(); renderT2(); });
 $('#q').addEventListener('input',renderT3);
 function doPrint(title){
   $('#printTitle').textContent=title;
-  $('#printCond').textContent=filterText()+(activeTab==='t3'&&$('#q').value.trim()?' · Từ khóa tìm: "'+$('#q').value.trim()+'"':'')+(activeTab==='t2'?' · '+seatCap()+' người/bàn':'')+' · In lúc '+new Date().toLocaleString('vi-VN');
+  $('#printCond').textContent=filterText()+(activeTab==='t3'&&$('#q').value.trim()?' · Từ khóa tìm: "'+$('#q').value.trim()+'"':'')+(activeTab==='t3'&&$('#fDon').value?' · Đóng góp: '+$('#fDon').selectedOptions[0].text:'')+(activeTab==='t2'?' · '+seatCap()+' người/bàn':'')+' · In lúc '+new Date().toLocaleString('vi-VN');
   window.print();
 }
 $('#btnPrintSeat').onclick=()=>doPrint('PHƯƠNG ÁN BỐ TRÍ CHỖ NGỒI');
@@ -741,13 +777,20 @@ window.addEventListener('afterprint',()=>{ printing=false; });
 setInterval(()=>{ if(!busy && !printing && Date.now()>=nextAt) refresh(); else updateSync(); },1000);
 
 // ---------- khởi động ----------
+// Tab 4 chỉ dành cho BTC: mở link có thêm ?btc (vd https://ten-mien.vercel.app/?btc)
+const ADMIN_MODE = new URLSearchParams(location.search).has('btc');
+if(!ADMIN_MODE){
+  const b4=document.querySelector('#tabs [data-tab="t4"]'); if(b4) b4.style.display='none';
+  $('#t4').style.display='none';
+}
 (async function start(){
   let local=null, shared=null;
   try{ const s=localStorage.getItem(LS_KEY); if(s){ const o=JSON.parse(s);
     const rr=o&&o.rules?o.rules:o; if(validRules(rr)) local={savedAt:(o&&o.savedAt)||0,rules:normalizeRules(rr)}; } }catch(e){}
   try{ const r=await callServer('getSharedRules'); if(r && r.rules){ const o=JSON.parse(r.rules); if(validRules(o)) shared={savedAt:r.savedAt||0,rules:normalizeRules(o)}; } }catch(e){}
   let pick=null, msg='';
-  if(local && (!shared || local.savedAt>=shared.savedAt)){ pick=local; msg='Đang dùng quy tắc đã lưu trên trình duyệt này.'; }
+  // người xem luôn dùng quy tắc chung của BTC; bản lưu trên trình duyệt chỉ áp dụng ở chế độ BTC
+  if(ADMIN_MODE && local && (!shared || local.savedAt>=shared.savedAt)){ pick=local; msg='Đang dùng quy tắc đã lưu trên trình duyệt này.'; }
   else if(shared){ pick=shared; msg='Đang dùng quy tắc dùng chung (lưu lúc '+new Date(shared.savedAt).toLocaleString('vi-VN')+').'; }
   rulesWork = pick ? pick.rules : deepCopy(RULES);
   rulesCur = deepCopy(rulesWork);
